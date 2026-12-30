@@ -21,7 +21,7 @@ return qs}
 
 let ADM=false;const DAY2=1728e5;
 const fix=x=>({...x,qs:(x.qs||[]).map(q=>({...q,opts:q.opts||[],ans:q.ans??'',intro:q.intro||''}))});
-const out=()=>U.isAnonymous?'':btn('خروج',()=>A.signOut());
+const out=()=>btn('خروج',()=>A.signOut());
 const G=w=>{window.want=w;return A.signInWithPopup(new firebase.auth.GoogleAuthProvider())};
 function welcome(){document.body.className='';show('<h1>اختباراتي</h1><p>اختر طريقة الدخول</p><div class="doors">'+btn('👨‍🎓<br>طالب',studentDoor)+btn('👨‍🏫<br>معلم<br><small>بحساب Gmail</small>',()=>G('t'))+btn('🛠<br>المهندس',engineerDoor)+'</div>')}
 function studentDoor(){document.body.className='student';show('<h1>دخول الطالب</h1><section><h3>بحساب Google</h3>'+btn('الدخول بحساب Google',()=>G('s'))+'</section><section><h3>بدون حساب</h3><input id="gn" maxlength="30" placeholder="اكتب اسمك الثلاثي">'+btn('دخول بالاسم',async()=>{const n=$('#gn').value.trim();if(n.length<3)return alert('اكتب اسمك');window.gname=n;window.want='s';await A.signInAnonymously()})+'</section>'+btn('رجوع',welcome))}
@@ -74,7 +74,7 @@ for(const t in S)for(const u in S[t]){const l=Object.values(S[t][u]);add(all,u,l
 for(const[t,raw]of Object.entries(T).reverse()){if(U.isAnonymous&&!raw.guest)continue;const x=fix(raw),l=Object.values(S[t]?.[U.uid]||{}).sort((a,b)=>a.at-b.at),last=l[l.length-1],wait=last?last.at+DAY2-Date.now():0;if(l.length){done++;if(l.length>1&&last.score>l[0].score)up=true}
 h+=`<section><h3>${l.length?'':'🔔 جديد: '}${esc(x.title)}</h3>${l.map(v=>v.score+'/'+v.of).join('، ')}<br>${wait>0?`<small>الإعادة بعد ${Math.ceil(wait/36e5)} ساعة</small>`:btn(l.length?'أعد الاختبار':'ابدأ الآن',()=>take(k,t,x,l.length+1))} ${l.length?btn('معاينة تقديمي',async()=>{const b=Object.values(await val(`subs/${k}/${t}/${U.uid}`)||{});b.length?sheet(b[b.length-1],x.show,student):alert('لا يوجد تقديم محفوظ')}):''}</section>`}
 const rank=o=>Object.values(o).sort((a,b)=>b.p-a.p||a.s-b.s).map((v,i)=>`<div>${['🥇','🥈','🥉'][i]||i+1} ${esc(v.n)}: ${v.p}</div>`).join('')||'كن أول المتنافسين';
-show(`<h1>${esc(C.name)}</h1>${done>=3?'<section>🔥 وسام المواظبة</section>':''}${up?'<section>📈 وسام التحسّن</section>':''}${h}<section><h3>ترتيب الأسبوع</h3>${rank(week)}</section><section><h3>الترتيب العام</h3>${rank(all)}</section>`+out())}
+show(`<h1>${esc(C.name)}</h1>${done>=3?'<section>🔥 وسام المواظبة</section>':''}${up?'<section>📈 وسام التحسّن</section>':''}${h}<section><h3>ترتيب الأسبوع</h3>${rank(week)}</section><section><h3>الترتيب العام</h3>${rank(all)}</section>`+(h?'':'<section>لا يوجد اختبار متاح لك الآن. إن دخلت بالاسم، فقد يكون الاختبار لحسابات Google فقط.</section>')+btn('🔄 تحديث',student)+' '+btn('تغيير رمز الصف',async()=>{await R(`users/${U.uid}/cls`).remove();location.href=location.pathname})+' '+out())}
 const norm=s=>String(s).toLowerCase().replace(/[.!?,]/g,'').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
 function take(k,t,x,n,back){const start=Date.now(),key=`d_${U.uid}_${t}_${n}`;let got={},sent=false,timer;
 if(n)try{got=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
