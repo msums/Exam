@@ -27,7 +27,8 @@ function welcome(){document.body.className='';show('<h1>اختباراتي</h1><
 function studentDoor(){document.body.className='student';show('<h1>دخول الطالب</h1><section><h3>بحساب Google</h3>'+btn('الدخول بحساب Google',()=>G('s'))+'</section><section><h3>بدون حساب</h3><input id="gn" maxlength="30" placeholder="اكتب اسمك الثلاثي">'+btn('دخول بالاسم',async()=>{const n=$('#gn').value.trim();if(n.length<3)return alert('اكتب اسمك');window.gname=n;window.want='s';await A.signInAnonymously()})+'</section>'+btn('رجوع',welcome))}
 function engineerDoor(){document.body.className='admin';show('<h1>دخول المهندس</h1><section><input id="un" placeholder="اسم المستخدم" dir="ltr"><input id="pw" type="password" placeholder="كلمة السر" dir="ltr">'+btn('دخول',()=>{window.want='';return A.signInWithEmailAndPassword($('#un').value.trim()+'@exam.app',$('#pw').value)})+'</section>'+btn('رجوع',welcome))}
 A.onAuthStateChanged(async u=>{U=u;if(!u)return welcome();
-try{ADM=!!await val('admins/'+U.uid)}catch(e){ADM=false}
+try{ADM=!!await val('admins/'+U.uid)}catch(e){ADM=false;window.err=e.message}
+if(!ADM&&(U.email||'').endsWith('@exam.app')){document.body.className='admin';return show(`<h2>الحساب ليس مهندساً بعد</h2><section>أضف في Realtime Database ثم Data هذا المسار بالقيمة true:<div dir="ltr"><b>smartexam/admins/${U.uid}</b></div>${window.err?'<p dir="ltr">'+esc(window.err)+'</p>':''}${btn('انسخ المعرّف',()=>navigator.clipboard.writeText(U.uid))} ${btn('أعد المحاولة',()=>location.reload())} ${btn('خروج',()=>A.signOut())}</section>`)}
 let c={};try{c=await val('control/'+U.uid)||{}}catch(e){}
 if(c.blocked&&!ADM){document.body.className='';return show('<h2>الحساب موقوف</h2><section>راجع المهندس</section>'+btn('خروج',()=>A.signOut()))}
 me=await val('users/'+U.uid)||{};me.role=ADM?'t':U.isAnonymous?'s':c.role||window.want||me.role;
